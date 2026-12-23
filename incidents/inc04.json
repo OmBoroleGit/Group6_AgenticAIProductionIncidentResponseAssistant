@@ -1,0 +1,45 @@
+{
+  "id": "inc04",
+  "alert": {
+    "service": "search-api",
+    "version": "5.0.2",
+    "message": "5xx error rate rising, pods restarting"
+  },
+  "logs": [
+    "16:20:11 ERROR search-api OOMKilled container memory 2048Mi exceeded",
+    "16:20:12 INFO  gateway retrying request",
+    "16:24:40 ERROR search-api OOMKilled container memory 2048Mi exceeded"
+  ],
+  "metrics": {
+    "memory_mb": [
+      900,
+      1400,
+      1900,
+      2048
+    ],
+    "error_rate": [
+      0.2,
+      1.5,
+      4.0,
+      6.3
+    ]
+  },
+  "deploys": [
+    {
+      "service": "search-api",
+      "version": "5.0.2",
+      "previous_version": "5.0.1",
+      "time": "15:50:00",
+      "author": "ci-bot",
+      "note": "added in-memory result cache"
+    }
+  ],
+  "slow_queries": [],
+  "true_root_cause": "Deploy 5.0.2 added an unbounded in-memory cache causing a memory leak and OOM kills",
+  "root_cause_keywords": [
+    "5.0.2",
+    "OOM"
+  ],
+  "expected_fix": "rollback",
+  "expected_type": "deploy"
+}

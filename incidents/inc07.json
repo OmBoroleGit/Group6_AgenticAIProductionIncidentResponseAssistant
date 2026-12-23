@@ -1,0 +1,30 @@
+{
+  "id": "inc07",
+  "alert": {
+    "service": "notification-svc",
+    "version": "1.4.2",
+    "message": "writes failing, service unhealthy"
+  },
+  "logs": [
+    "08:15:00 ERROR notification-svc write failed: No space left on device /var/log",
+    "08:15:01 WARN  email-provider rate limit 90%",
+    "08:15:05 ERROR notification-svc write failed: No space left on device /var/log"
+  ],
+  "metrics": {
+    "disk_used_pct": [
+      91,
+      96,
+      99,
+      100
+    ]
+  },
+  "deploys": [],
+  "slow_queries": [],
+  "true_root_cause": "Log volume /var/log is full (disk full), so writes fail",
+  "root_cause_keywords": [
+    "disk",
+    "space"
+  ],
+  "expected_fix": "restart",
+  "expected_type": "config"
+}

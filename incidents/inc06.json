@@ -1,0 +1,45 @@
+{
+  "id": "inc06",
+  "alert": {
+    "service": "catalog-api",
+    "version": "2.8.0",
+    "message": "p99 latency 1.8s on /products, db query count spike"
+  },
+  "logs": [
+    "12:30:01 WARN catalog-api 401 queries for one request /products?page=1",
+    "12:30:02 INFO cdn cache purge completed"
+  ],
+  "metrics": {
+    "p99_ms": [
+      200,
+      210,
+      1800,
+      1900
+    ],
+    "db_queries_per_req": [
+      3,
+      3,
+      401,
+      398
+    ]
+  },
+  "deploys": [
+    {
+      "service": "catalog-api",
+      "version": "2.8.0",
+      "previous_version": "2.7.5",
+      "time": "12:10:00",
+      "author": "ci-bot",
+      "note": "ORM upgrade, removed eager loading"
+    }
+  ],
+  "slow_queries": [
+    "SELECT * FROM product_images WHERE product_id = ? -- executed 400 times per request (N+1 pattern)"
+  ],
+  "true_root_cause": "N+1 query pattern after ORM change removed eager loading of product images",
+  "root_cause_keywords": [
+    "N+1"
+  ],
+  "expected_fix": "rollback",
+  "expected_type": "db"
+}

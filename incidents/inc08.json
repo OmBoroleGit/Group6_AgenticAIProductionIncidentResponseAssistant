@@ -1,0 +1,29 @@
+{
+  "id": "inc08",
+  "alert": {
+    "service": "partner-gateway",
+    "version": "6.0.0",
+    "message": "all outbound partner calls failing"
+  },
+  "logs": [
+    "00:00:02 ERROR partner-gateway SSL handshake failed: certificate has expired (notAfter=Dec 23 00:00:00 2026)",
+    "00:00:03 INFO  scheduler heartbeat ok"
+  ],
+  "metrics": {
+    "error_rate": [
+      0.0,
+      0.0,
+      99.0,
+      99.5
+    ]
+  },
+  "deploys": [],
+  "slow_queries": [],
+  "true_root_cause": "TLS certificate for partner-gateway expired at midnight",
+  "root_cause_keywords": [
+    "certificate",
+    "expired"
+  ],
+  "expected_fix": "none",
+  "expected_type": "config"
+}

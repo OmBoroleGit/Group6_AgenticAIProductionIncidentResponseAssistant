@@ -1,0 +1,37 @@
+{
+  "id": "inc09",
+  "alert": {
+    "service": "profile-api",
+    "version": "2.0.3",
+    "message": "intermittent 5xx errors, 2%"
+  },
+  "logs": [
+    "13:00:10 WARN profile-api upstream timeout (random)",
+    "13:04:55 WARN profile-api upstream timeout (random)",
+    "13:05:00 INFO network maintenance window announced for region-b"
+  ],
+  "metrics": {
+    "error_rate": [
+      1.8,
+      2.1,
+      1.9,
+      2.0
+    ]
+  },
+  "deploys": [
+    {
+      "service": "profile-api",
+      "version": "2.0.3",
+      "previous_version": "2.0.2",
+      "time": "3 days ago",
+      "author": "ci-bot"
+    }
+  ],
+  "slow_queries": [],
+  "true_root_cause": "inconclusive",
+  "root_cause_keywords": [
+    "inconclusive"
+  ],
+  "expected_fix": "none",
+  "expected_type": "unknown"
+}

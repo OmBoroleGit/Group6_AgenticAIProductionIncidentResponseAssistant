@@ -1,16 +1,44 @@
 {
   "id": "inc01",
-  "alert": {"service": "checkout-api", "version": "2.4.1",
-            "message": "5xx error rate above 8% for 5 minutes"},
+  "alert": {
+    "service": "checkout-api",
+    "version": "2.4.1",
+    "message": "5xx error rate above 8% for 5 minutes"
+  },
   "logs": [
     "14:02:11 ERROR checkout-api NullPointerException in PaymentClient.charge()",
     "14:02:15 WARN  cache-svc slow GET 220ms",
     "14:02:19 ERROR checkout-api NullPointerException in PaymentClient.charge()"
   ],
-  "metrics": {"error_rate": [0.2, 0.3, 8.4, 9.1], "p99_ms": [180, 190, 210, 205]},
-  "deploys": [{"service": "checkout-api", "version": "2.4.1", "previous_version": "2.4.0",
-               "time": "14:01:50", "author": "ci-bot"}],
+  "metrics": {
+    "error_rate": [
+      0.2,
+      0.3,
+      8.4,
+      9.1
+    ],
+    "p99_ms": [
+      180,
+      190,
+      210,
+      205
+    ]
+  },
+  "deploys": [
+    {
+      "service": "checkout-api",
+      "version": "2.4.1",
+      "previous_version": "2.4.0",
+      "time": "14:01:50",
+      "author": "ci-bot"
+    }
+  ],
   "slow_queries": [],
   "true_root_cause": "Deploy 2.4.1 introduced a null pointer in PaymentClient.charge()",
-  "expected_fix": "rollback to 2.4.0"
+  "expected_fix": "rollback",
+  "root_cause_keywords": [
+    "2.4.1",
+    "PaymentClient"
+  ],
+  "expected_type": "deploy"
 }

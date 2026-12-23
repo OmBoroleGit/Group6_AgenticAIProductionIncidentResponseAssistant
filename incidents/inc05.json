@@ -1,0 +1,40 @@
+{
+  "id": "inc05",
+  "alert": {
+    "service": "billing-api",
+    "version": "4.1.0",
+    "message": "p99 latency above 3s, db timeouts"
+  },
+  "logs": [
+    "02:00:15 WARN billing-api query timeout after 3000ms",
+    "02:00:16 INFO cron nightly_reconcile started",
+    "02:00:20 WARN billing-api query timeout after 3000ms"
+  ],
+  "metrics": {
+    "p99_ms": [
+      250,
+      260,
+      3100,
+      3400
+    ]
+  },
+  "deploys": [
+    {
+      "service": "billing-api",
+      "version": "4.1.0",
+      "previous_version": "4.0.9",
+      "time": "yesterday 11:00",
+      "author": "ci-bot"
+    }
+  ],
+  "slow_queries": [
+    "UPDATE invoices SET status=... -- nightly_reconcile batch holds row locks on invoices for 40s; billing-api queries wait on lock"
+  ],
+  "true_root_cause": "Nightly reconcile batch job holds long row locks on invoices table (lock contention)",
+  "root_cause_keywords": [
+    "lock",
+    "reconcile"
+  ],
+  "expected_fix": "none",
+  "expected_type": "db"
+}

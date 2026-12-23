@@ -1,0 +1,39 @@
+{
+  "id": "inc03",
+  "alert": {
+    "service": "auth-svc",
+    "version": "3.2.0",
+    "message": "5xx error rate 12% on /login"
+  },
+  "logs": [
+    "10:01:03 ERROR auth-svc JWT signing key not found: env AUTH_KEY_PATH unset",
+    "10:01:04 WARN  metrics-agent buffer 80% full",
+    "10:01:07 ERROR auth-svc JWT signing key not found: env AUTH_KEY_PATH unset"
+  ],
+  "metrics": {
+    "error_rate": [
+      0.1,
+      0.1,
+      11.8,
+      12.4
+    ]
+  },
+  "deploys": [
+    {
+      "service": "auth-svc",
+      "version": "3.2.0",
+      "previous_version": "3.1.4",
+      "time": "10:00:40",
+      "author": "ci-bot",
+      "note": "renamed config AUTH_KEY_FILE -> AUTH_KEY_PATH"
+    }
+  ],
+  "slow_queries": [],
+  "true_root_cause": "Deploy 3.2.0 renamed the signing key config variable, so auth-svc cannot find its JWT key",
+  "root_cause_keywords": [
+    "3.2.0",
+    "AUTH_KEY_PATH"
+  ],
+  "expected_fix": "rollback",
+  "expected_type": "deploy"
+}
