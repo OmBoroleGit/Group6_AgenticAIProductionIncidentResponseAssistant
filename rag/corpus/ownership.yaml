@@ -1,0 +1,62 @@
+# Fictional teams and contacts for the project. Service names match incidents/*.json.
+services:
+  checkout-api:
+    owner: Team Checkout
+    oncall: checkout-oncall@example.com
+    escalation: "#inc-checkout"
+    tier: 1
+    depends_on: [cart-api, auth-svc, billing-api]
+  orders-db-api:
+    owner: Team Orders
+    oncall: orders-oncall@example.com
+    escalation: "#inc-orders"
+    tier: 1
+    depends_on: [orders-db]
+  auth-svc:
+    owner: Team Identity
+    oncall: identity-oncall@example.com
+    escalation: "#inc-identity"
+    tier: 1
+    depends_on: []
+  search-api:
+    owner: Team Search
+    oncall: search-oncall@example.com
+    escalation: "#inc-search"
+    tier: 2
+    depends_on: [catalog-api]
+  billing-api:
+    owner: Team Billing
+    oncall: billing-oncall@example.com
+    escalation: "#inc-billing"
+    tier: 1
+    depends_on: [billing-db]
+  catalog-api:
+    owner: Team Catalog
+    oncall: catalog-oncall@example.com
+    escalation: "#inc-catalog"
+    tier: 2
+    depends_on: [catalog-db]
+  notification-svc:
+    owner: Team Messaging
+    oncall: messaging-oncall@example.com
+    escalation: "#inc-messaging"
+    tier: 3
+    depends_on: [email-provider]
+  partner-gateway:
+    owner: Team Integrations
+    oncall: integrations-oncall@example.com
+    escalation: "#inc-integrations"
+    tier: 1
+    depends_on: []
+  profile-api:
+    owner: Team Accounts
+    oncall: accounts-oncall@example.com
+    escalation: "#inc-accounts"
+    tier: 2
+    depends_on: [auth-svc]
+  cart-api:
+    owner: Team Cart
+    oncall: cart-oncall@example.com
+    escalation: "#inc-cart"
+    tier: 1
+    depends_on: [catalog-api]
