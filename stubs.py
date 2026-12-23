@@ -37,10 +37,7 @@ def rollback(service, to_version, approver_name):
 
 
 # ---------- RAG (Person 2) ----------
-def retrieve(query, service, version):
-    return {"chunks": [{"id": "RB-1", "text": f"Runbook for {service}: if errors start right "
-                        f"after a deploy, roll back to the previous version."}],
-            "citations": ["runbooks/" + service + ".md"], "confidence": 0.8}
+from rag import retrieve  # noqa: E402,F401  real implementation, see rag/README.md
 
 
 # ---------- A2A DB agent (Person 3) ----------
