@@ -1,0 +1,14 @@
+{
+  "id": "inc02",
+  "alert": {"service": "orders-db-api", "version": "1.9.0",
+            "message": "p99 latency above 2s on /orders"},
+  "logs": [
+    "09:10:02 WARN orders-db-api request took 2400ms",
+    "09:10:05 INFO auth-svc token refreshed"
+  ],
+  "metrics": {"p99_ms": [300, 320, 2400, 2600]},
+  "deploys": [],
+  "slow_queries": ["SELECT * FROM orders WHERE customer_email = ? -- full table scan, missing index, 2.3s avg"],
+  "true_root_cause": "Missing index on orders.customer_email causing full table scans",
+  "expected_fix": "add index (DB team), no rollback"
+}
