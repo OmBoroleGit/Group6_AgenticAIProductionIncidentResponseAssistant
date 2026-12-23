@@ -11,6 +11,7 @@ class IncidentState(TypedDict, total=False):
     hypotheses: list               # every hypothesis tried, for the audit/postmortem
     verify_attempts: int
     verified: bool
+    verify_feedback: str           # why verify rejected the last hypothesis (drives the retry)
     root_cause: Optional[str]
     citations: list                # evidence ids backing root_cause
     proposed_fix: Optional[dict]   # {"action": "rollback", "target": ...}

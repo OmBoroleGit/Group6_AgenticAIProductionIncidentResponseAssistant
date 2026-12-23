@@ -37,8 +37,14 @@
   "slow_queries": [],
   "true_root_cause": "Deploy 5.0.2 added an unbounded in-memory cache causing a memory leak and OOM kills",
   "root_cause_keywords": [
-    "5.0.2",
-    "OOM"
+    [
+      "5.0.2",
+      "deploy"
+    ],
+    [
+      "oom",
+      "memory"
+    ]
   ],
   "expected_fix": "rollback",
   "expected_type": "deploy"

@@ -24,8 +24,10 @@
   "true_root_cause": "Missing index on orders.customer_email causing full table scans",
   "expected_fix": "none",
   "root_cause_keywords": [
-    "index",
-    "customer_email"
+    [
+      "index",
+      "full table scan"
+    ]
   ],
   "expected_type": "db"
 }

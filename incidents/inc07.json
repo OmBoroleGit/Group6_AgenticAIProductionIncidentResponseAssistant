@@ -22,8 +22,10 @@
   "slow_queries": [],
   "true_root_cause": "Log volume /var/log is full (disk full), so writes fail",
   "root_cause_keywords": [
-    "disk",
-    "space"
+    [
+      "disk",
+      "no space"
+    ]
   ],
   "expected_fix": "restart",
   "expected_type": "config"

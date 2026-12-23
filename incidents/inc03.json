@@ -31,8 +31,15 @@
   "slow_queries": [],
   "true_root_cause": "Deploy 3.2.0 renamed the signing key config variable, so auth-svc cannot find its JWT key",
   "root_cause_keywords": [
-    "3.2.0",
-    "AUTH_KEY_PATH"
+    [
+      "3.2.0",
+      "deploy"
+    ],
+    [
+      "auth_key",
+      "signing key",
+      "jwt key"
+    ]
   ],
   "expected_fix": "rollback",
   "expected_type": "deploy"

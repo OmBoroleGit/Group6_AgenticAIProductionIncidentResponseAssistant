@@ -21,8 +21,15 @@
   "slow_queries": [],
   "true_root_cause": "TLS certificate for partner-gateway expired at midnight",
   "root_cause_keywords": [
-    "certificate",
-    "expired"
+    [
+      "certificate",
+      "cert",
+      "ssl",
+      "tls"
+    ],
+    [
+      "expired"
+    ]
   ],
   "expected_fix": "none",
   "expected_type": "config"

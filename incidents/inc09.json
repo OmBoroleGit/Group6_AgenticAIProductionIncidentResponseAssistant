@@ -30,7 +30,9 @@
   "slow_queries": [],
   "true_root_cause": "inconclusive",
   "root_cause_keywords": [
-    "inconclusive"
+    [
+      "inconclusive"
+    ]
   ],
   "expected_fix": "none",
   "expected_type": "unknown"

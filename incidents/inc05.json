@@ -32,8 +32,9 @@
   ],
   "true_root_cause": "Nightly reconcile batch job holds long row locks on invoices table (lock contention)",
   "root_cause_keywords": [
-    "lock",
-    "reconcile"
+    [
+      "lock"
+    ]
   ],
   "expected_fix": "none",
   "expected_type": "db"

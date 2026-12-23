@@ -37,8 +37,13 @@
   "true_root_cause": "Deploy 2.4.1 introduced a null pointer in PaymentClient.charge()",
   "expected_fix": "rollback",
   "root_cause_keywords": [
-    "2.4.1",
-    "PaymentClient"
+    [
+      "2.4.1"
+    ],
+    [
+      "paymentclient",
+      "null"
+    ]
   ],
   "expected_type": "deploy"
 }

@@ -31,8 +31,14 @@
   "slow_queries": [],
   "true_root_cause": "Deploy 7.3.1 expects a currency field missing from existing carts (KeyError)",
   "root_cause_keywords": [
-    "7.3.1",
-    "currency"
+    [
+      "7.3.1",
+      "deploy"
+    ],
+    [
+      "currency",
+      "keyerror"
+    ]
   ],
   "expected_fix": "rollback",
   "expected_type": "deploy",

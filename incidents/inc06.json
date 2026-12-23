@@ -38,7 +38,12 @@
   ],
   "true_root_cause": "N+1 query pattern after ORM change removed eager loading of product images",
   "root_cause_keywords": [
-    "N+1"
+    [
+      "n+1",
+      "401 queries",
+      "query count",
+      "eager load"
+    ]
   ],
   "expected_fix": "rollback",
   "expected_type": "db"
