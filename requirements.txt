@@ -3,3 +3,4 @@ pyyaml>=6.0
 pytest>=8.0
 groq>=0.31  # optional, only used when GROQ_API_KEY is set
 mcp>=2,<3
+a2a-sdk[http-server]>=1,<2

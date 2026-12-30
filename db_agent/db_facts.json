@@ -1,0 +1,29 @@
+{
+  "orders-db-api": {
+    "query": "SELECT * FROM orders WHERE customer_email = ?",
+    "avg_ms": 2300,
+    "rows_scanned": 4800000,
+    "rows_returned": 3,
+    "calls_per_request": 1,
+    "lock_wait_ms": 0,
+    "blocked_by": null
+  },
+  "billing-api": {
+    "query": "SELECT * FROM invoices WHERE id = ?",
+    "avg_ms": 3000,
+    "rows_scanned": 1,
+    "rows_returned": 1,
+    "calls_per_request": 1,
+    "lock_wait_ms": 2990,
+    "blocked_by": "nightly_reconcile"
+  },
+  "catalog-api": {
+    "query": "SELECT * FROM product_images WHERE product_id = ?",
+    "avg_ms": 4,
+    "rows_scanned": 5,
+    "rows_returned": 5,
+    "calls_per_request": 400,
+    "lock_wait_ms": 0,
+    "blocked_by": null
+  }
+}
