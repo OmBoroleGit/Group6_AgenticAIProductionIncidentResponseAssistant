@@ -18,32 +18,13 @@ def load_incident(path):
     return _CURRENT
 
 
-# ---------- MCP read (Person 3) ----------
-def get_logs(service, since=None):
-    return _CURRENT.get("logs", [])
-
-
-def get_metrics(service):
-    return _CURRENT.get("metrics", {})
-
-
-def list_deploys(service):
-    return _CURRENT.get("deploys", [])
-
-
-# ---------- MCP write (Person 3) ----------
-def rollback(service, to_version, approver_name):
-    return f"[STUB] rolled back {service} to {to_version} (approved by {approver_name})"
+# ---------- MCP and A2A (Person 3) ----------
+from live_tools import get_logs, get_metrics, list_deploys, rollback, ask_db_agent
 
 
 # ---------- RAG (Person 2) ----------
 from rag import retrieve  # noqa: E402,F401  real implementation, see rag/README.md
 
-
-# ---------- A2A DB agent (Person 3) ----------
-def ask_db_agent(service, question):
-    sq = _CURRENT.get("slow_queries", [])
-    return {"findings": sq[0] if sq else "no slow queries found", "status": "completed"}
 
 
 # ---------- Guardrails (Person 4) ----------
