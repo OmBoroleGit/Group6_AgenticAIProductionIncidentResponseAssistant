@@ -1,5 +1,5 @@
 """A plain-English screen for the on-call engineer. Uses the same detective as run.py.
-  python friendly.py incidents/inc01.json
+  python oncall.py incidents/inc01.json
 """
 import json
 import sys
