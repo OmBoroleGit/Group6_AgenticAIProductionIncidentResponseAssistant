@@ -25,5 +25,14 @@
     "calls_per_request": 400,
     "lock_wait_ms": 0,
     "blocked_by": null
+  },
+  "inventory-api": {
+    "query": "SELECT * FROM stock WHERE warehouse_code = ?",
+    "avg_ms": 3800,
+    "rows_scanned": 9200000,
+    "rows_returned": 40,
+    "lock_wait_ms": 0,
+    "calls_per_request": 1,
+    "blocked_by": null
   }
 }

@@ -5,6 +5,7 @@ triage and hypothesis use the local LLM (llm.py); verify is deterministic code,
 so the model cannot "approve" its own guess.
 """
 import json
+import re
 from datetime import datetime, timezone
 from langgraph.graph import StateGraph, END
 from langgraph.checkpoint.memory import MemorySaver
@@ -72,10 +73,20 @@ def gather_evidence(state):
         if state["incident_type"] == "db":           # BRANCH: call the A2A DB specialist
             add("a2a:db_agent", T.ask_db_agent(svc, "Investigate slow queries")["findings"])
 
-    # every pass: ask RAG; on retries the query includes why verify failed (query rewrite)
+    # retry: widen the evidence. The DB specialist (A2A) is only called up front for db
+    # incidents; if verify says the database was never checked, call it now.
+    fb = state.get("verify_feedback", "")
+    if "database not checked" in fb and not any(e["source"].startswith("a2a") for e in ev):
+        add("a2a:db_agent", T.ask_db_agent(svc, "Investigate slow queries")["findings"])
+
+    # RAG every pass. On retries the query is rewritten as a symptom plus the suspected
+    # mechanism. It deliberately avoids words like "previous"/"rejected": the RAG router
+    # reads those as "past incidents only" and would skip the runbooks.
     query = state["alert"]["message"]
-    if state.get("verify_feedback"):
-        query += " | previous hypothesis rejected: " + state["verify_feedback"]
+    if state.get("hypotheses"):
+        last = state["hypotheses"][-1]
+        if last["mechanism"] != "inconclusive":
+            query += f" {last['mechanism']}"
     for c in T.retrieve(query, svc, state["version"])["chunks"]:
         add(f"rag:{c['id']}", c["text"])
     return {"evidence": ev, "audit_trail": _audit(state, "gather_evidence", f"{len(ev)} items")}
@@ -108,8 +119,17 @@ def hypothesis(state):
     ev_block = "\n".join(f"[{e['id']}] ({e['source']}) {e['text']}" for e in state["evidence"])
     user = (f"Alert: {json.dumps(state['alert'])}\nTriage type: {state['incident_type']}\n"
             f"<EVIDENCE>\n{ev_block}\n</EVIDENCE>")
-    if state.get("verify_feedback"):
-        user += f"\nYour previous answer was rejected because: {state['verify_feedback']}"
+    fb = state.get("verify_feedback", "")
+    if fb:
+        db_ids = [e["id"] for e in state["evidence"] if e["source"].startswith("a2a")]
+        if "database not checked" in fb and db_ids:
+            # The retry has just fetched the missing evidence: say so plainly, or a small model
+            # re-reads "database not checked" literally and gives up with "inconclusive".
+            user += (f"\nYour previous answer was rejected because the database had not been checked. "
+                     f"The database specialist has now investigated: its findings are {', '.join(db_ids)}. "
+                     f"Base your answer on those findings and cite them.")
+        else:
+            user += f"\nYour previous answer was rejected because: {fb}"
     out = chat_json(system, user)
     mech = out.get("mechanism") if out.get("mechanism") in MECHANISMS else "inconclusive"
     detail = str(out.get("detail", "")).strip()
@@ -150,6 +170,37 @@ def _has_change_point(evidence):
     return False
 
 
+def _hms(text):
+    """'15:50:00' or '15:50' -> minutes since midnight; anything else (e.g. '3 days ago') -> None."""
+    m = re.fullmatch(r"(\d{1,2}):(\d{2})(?::(\d{2}))?", str(text).strip())
+    return int(m.group(1)) * 60 + int(m.group(2)) if m else None
+
+
+def _first_problem_minute(evidence):
+    for e in evidence:
+        if e["source"] == "logs" and re.search(r"\b(ERROR|WARN)\b", e["text"]):
+            t = _hms(e["text"].split()[0]) if e["text"].split() else None
+            if t is not None:
+                return t
+    return None
+
+
+def _metric_jump(evidence, keys):
+    """True/False if a metric whose name contains one of `keys` doubled; None if there is none."""
+    found = None
+    for e in evidence:
+        if e["source"] != "metrics":
+            continue
+        try:
+            m = json.loads(e["text"])
+        except (ValueError, TypeError):
+            continue
+        for k, series in m.items():
+            if any(x in k for x in keys) and len(series) >= 2 and series[0] > 0:
+                found = bool(found) or series[-1] >= 2 * series[0]
+    return found
+
+
 def _specific_tokens(text):
     """Versions, config keys, identifiers: tokens with a digit, '_' or '.' inside (e.g. 7.3.1, AUTH_KEY_PATH)."""
     toks = {t.strip(".,:;()'\"=").lower() for t in text.split()}
@@ -177,6 +228,33 @@ def verify(state):
                     ver = None
                 if ver and ver not in h["cause"]:
                     h["cause"] += f" (linked to deploy {ver})"
+
+    # Time linking (code): a deploy 0-60 min before the first ERROR/WARN line is corroborating
+    # evidence. Old deploys ("3 days ago", "yesterday 11:00") have no clock time and never link.
+    start = _first_problem_minute(state["evidence"])
+    if h["mechanism"] != "inconclusive" and start is not None:
+        for e in state["evidence"]:
+            if e["source"] != "deploys" or e["id"] in good:
+                continue
+            try:
+                d = json.loads(e["text"])
+            except (ValueError, TypeError):
+                continue
+            t = _hms(d.get("time", "")) if isinstance(d, dict) else None
+            if t is not None and 0 <= start - t <= 60:
+                good.append(e["id"])
+                notes.append(f"linked {e['id']} (deployed {start - t} min before first error)")
+                if d.get("version") and d["version"] not in h["cause"]:
+                    h["cause"] += f" (linked to deploy {d['version']})"
+    # Name every cited deploy's version in the root cause, whether the model or the code cited it.
+    for c in good:
+        if ids[c]["source"] == "deploys":
+            try:
+                ver = json.loads(ids[c]["text"]).get("version")
+            except (ValueError, AttributeError):
+                ver = None
+            if ver and ver not in h["cause"]:
+                h["cause"] += f" (linked to deploy {ver})"
     sources = {ids[c]["source"].split(":")[0] for c in good}
 
     if h["mechanism"] == "inconclusive":
@@ -193,6 +271,16 @@ def verify(state):
         problems.append("detail must quote the specific error/version from the cited evidence")
     if h["mechanism"] == "bad deploy" and not _has_change_point(state["evidence"]):
         problems.append("deploy blamed but error/latency metrics show no jump after it")
+    if (h["mechanism"] == "bad deploy"
+            and _metric_jump(state["evidence"], ("p99", "latency"))
+            and not _metric_jump(state["evidence"], ("error",))
+            and not any(e["source"].startswith("a2a") for e in state["evidence"])):
+        problems.append("latency rose but error rate did not, so this looks like slow queries "
+                        "rather than broken code; database not checked")
+    db_checked = any(e["source"].startswith("a2a") for e in state["evidence"])
+    if h["mechanism"] in ("missing index", "lock contention", "N+1 queries") and not db_checked:
+        problems.append(f"'{h['mechanism']}' is a database diagnosis but the database specialist "
+                        "has not confirmed it; database not checked")
     if h["confidence"] < 0.5:
         problems.append(f"low confidence {h['confidence']}")
 
@@ -254,7 +342,7 @@ def execute(state):
     elif fix["action"] == "rollback":
         result = T.rollback(fix["service"], fix.get("to_version"), appr["approver_name"])
     elif fix["action"] == "restart":
-        result = f"[STUB] restarted {fix['service']} (approved by {appr['approver_name']})"
+        result = f"[SIMULATED] restarted {fix['service']} (approved by {appr['approver_name']})"
     else:
         result = "no action executed"
     return {"execution_result": result, "audit_trail": _audit(state, "execute", result)}

@@ -157,7 +157,8 @@ def test_secrets_are_masked_before_groq():
 
 INCIDENTS = sorted((Path(__file__).resolve().parents[1] / "incidents").glob("*.json"))
 USEFUL = {"inc01": "RB-001", "inc02": "RB-006", "inc03": "RB-003", "inc04": "RB-005", "inc05": "RB-007",
-          "inc06": "RB-008", "inc07": "RB-009", "inc08": "RB-011", "inc09": "RB-012", "inc10": "RB-001"}
+          "inc06": "RB-008", "inc07": "RB-009", "inc08": "RB-011", "inc09": "RB-012", "inc10": "RB-001",
+          "inc11": "RB-006"}
 
 
 @pytest.mark.parametrize("with_logs", [False, True], ids=["alert_only", "alert_and_logs"])

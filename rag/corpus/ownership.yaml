@@ -6,6 +6,12 @@ services:
     escalation: "#inc-checkout"
     tier: 1
     depends_on: [cart-api, auth-svc, billing-api]
+  inventory-api:
+    owner: Team Inventory
+    oncall: inventory-oncall@example.com
+    escalation: "#inc-inventory"
+    tier: 1
+    depends_on: [inventory-db]
   orders-db-api:
     owner: Team Orders
     oncall: orders-oncall@example.com

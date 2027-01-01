@@ -55,7 +55,9 @@ if VERBOSE:
 n = len(rows)
 ok = sum(r["correct"] and r["cited"] for r in rows)
 slow = [r["id"] for r in rows if r["secs"] > TIME_LIMIT_S]
-print(f"\nCorrect with citations: {ok}/{n}   (target 8/10)")
+print(f"\nCorrect with citations: {ok}/{n} = {ok/n:.0%}   (target 80%, i.e. 8 of 10)")
+retried = [r["id"] for r in rows if (r["loops"] or 0) > 1 and r["correct"]]
+print(f"Solved after a retry (shows the verify loop): {retried or 'none'}")
 print(f"Branch correct: {sum(r['branch_ok'] for r in rows)}/{n}")
 print(f"Max time: {max(r['secs'] for r in rows)}s   over limit: {slow or 'none'}")
 Path("eval_results.json").write_text(json.dumps(rows, indent=2))

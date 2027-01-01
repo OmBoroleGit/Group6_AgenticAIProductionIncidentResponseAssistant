@@ -1,0 +1,56 @@
+{
+  "id": "inc11",
+  "alert": {
+    "service": "inventory-api",
+    "version": "4.2.0",
+    "message": "p99 latency above 3s on /stock since the 4.2.0 release, CPU and memory normal"
+  },
+  "logs": [
+    "11:20:05 WARN inventory-api GET /stock?warehouse=DXB2 took 3900ms",
+    "11:20:06 INFO search-indexer nightly reindex finished",
+    "11:20:09 WARN inventory-api GET /stock?warehouse=RUH1 took 4100ms"
+  ],
+  "metrics": {
+    "p99_ms": [
+      240,
+      250,
+      3900,
+      4100
+    ],
+    "error_rate": [
+      0.1,
+      0.1,
+      0.2,
+      0.1
+    ],
+    "cpu_pct": [
+      35,
+      36,
+      38,
+      37
+    ]
+  },
+  "deploys": [
+    {
+      "service": "inventory-api",
+      "version": "4.2.0",
+      "previous_version": "4.1.3",
+      "time": "11:05:00",
+      "author": "ci-bot",
+      "note": "stock lookup now filters by warehouse_code"
+    }
+  ],
+  "slow_queries": [
+    "SELECT * FROM stock WHERE warehouse_code = ? -- full table scan, no index on warehouse_code"
+  ],
+  "true_root_cause": "Deploy 4.2.0 added a stock lookup on warehouse_code, which has no index, so every request does a full table scan",
+  "root_cause_keywords": [
+    [
+      "index",
+      "full table scan"
+    ]
+  ],
+  "expected_fix": "rollback",
+  "expected_type": "deploy",
+  "purpose": "retry demo: latency jumps after a release but errors stay flat, so verify rejects a 'bad deploy' answer until the DB specialist has been asked"
+}
